@@ -4,6 +4,7 @@
  */
 
 import React, { useState, useEffect, useRef } from 'react';
+import { GoogleGenAI } from "@google/genai";
 import { motion, AnimatePresence, useScroll, useTransform, useInView, useSpring, useMotionValue } from 'motion/react';
 import Lenis from 'lenis';
 import { 
@@ -32,12 +33,7 @@ import {
 } from 'lucide-react';
 
 // --- Asset Imports ---
-import before1 from './assets/before1.jpg';
-import after1 from './assets/after1.jpg';
-import before2 from './assets/before2.jpg';
-import after2 from './assets/after2.jpg';
-import before3 from './assets/before3.jpg';
-import after3 from './assets/after3.jpg';
+// Local assets are currently broken or missing; using AI generation in-app.
 
 // --- Components ---
 
@@ -1438,33 +1434,53 @@ interface TransformationProps {
 
 const TransformationCard = ({ before, after, title, duration }: TransformationProps) => {
   const [sliderPos, setSliderPos] = useState(50);
+  const [isDragging, setIsDragging] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
   const handleMove = (e: React.MouseEvent | React.TouchEvent) => {
+    if (!isDragging && e.type !== 'touchmove') return;
     if (!containerRef.current) return;
+    
     const rect = containerRef.current.getBoundingClientRect();
     const x = 'touches' in e ? e.touches[0].clientX : e.clientX;
     const position = ((x - rect.left) / rect.width) * 100;
     setSliderPos(Math.min(Math.max(position, 0), 100));
   };
 
+  const handleStart = () => setIsDragging(true);
+  const handleEnd = () => setIsDragging(false);
+
+  useEffect(() => {
+    const handleGlobalEnd = () => setIsDragging(false);
+    window.addEventListener('mouseup', handleGlobalEnd);
+    window.addEventListener('touchend', handleGlobalEnd);
+    return () => {
+      window.removeEventListener('mouseup', handleGlobalEnd);
+      window.removeEventListener('touchend', handleGlobalEnd);
+    };
+  }, []);
+
   return (
     <div className="flex flex-col gap-6">
       <div 
         ref={containerRef}
-        className="relative aspect-[4/5] w-full rounded-2xl overflow-hidden cursor-ew-resize shadow-xl group"
+        className="relative aspect-[4/5] w-full rounded-2xl overflow-hidden cursor-ew-resize shadow-xl group select-none"
         onMouseMove={handleMove}
+        onMouseDown={handleStart}
         onTouchMove={handleMove}
+        onTouchStart={handleStart}
       >
         {/* Before Image */}
-        <div className="absolute inset-0">
-          <img 
-            src={before} 
-            alt="Before" 
-            className="w-full h-full object-cover"
-            loading="lazy"
-            referrerPolicy="no-referrer"
-          />
+        <div className="absolute inset-0 bg-alabaster/50 flex items-center justify-center">
+          {before ? (
+            <img 
+              src={before} 
+              alt="Before" 
+              className="w-full h-full object-cover pointer-events-none"
+            />
+          ) : (
+            <div className="text-[10px] uppercase tracking-widest text-espresso/20">Awaiting Image</div>
+          )}
           <div className="absolute top-4 left-4 glass px-3 py-1 rounded-full text-[8px] uppercase tracking-widest text-espresso font-bold">
             Before
           </div>
@@ -1472,16 +1488,18 @@ const TransformationCard = ({ before, after, title, duration }: TransformationPr
 
         {/* After Image (Clipped) */}
         <div 
-          className="absolute inset-0 overflow-hidden"
+          className="absolute inset-0 overflow-hidden bg-alabaster/50 flex items-center justify-center"
           style={{ clipPath: `inset(0 ${100 - sliderPos}% 0 0)` }}
         >
-          <img 
-            src={after} 
-            alt="After" 
-            className="w-full h-full object-cover"
-            loading="lazy"
-            referrerPolicy="no-referrer"
-          />
+          {after ? (
+            <img 
+              src={after} 
+              alt="After" 
+              className="w-full h-full object-cover pointer-events-none"
+            />
+          ) : (
+            <div className="text-[10px] uppercase tracking-widest text-espresso/20">Awaiting Image</div>
+          )}
           <div className="absolute top-4 right-4 glass px-3 py-1 rounded-full text-[8px] uppercase tracking-widest text-espresso font-bold">
             After
           </div>
@@ -1510,26 +1528,92 @@ const TransformationCard = ({ before, after, title, duration }: TransformationPr
 };
 
 const BeforeAfter = () => {
+  const [generatedImages, setGeneratedImages] = useState<Record<string, string>>({});
+  const [isGenerating, setIsGenerating] = useState(false);
+
   const transformations = [
     {
-      before: before1,
-      after: after1,
+      id: 'acne',
+      before: generatedImages['before_acne'] || "",
+      after: generatedImages['after_acne'] || "",
       title: "Acne Clearance",
-      duration: "12 Weeks Protocol"
+      duration: "12 Weeks Protocol",
+      prompts: {
+        before: "A close-up, high-detail medical-style photo of a face with severe acne, inflammation, and redness. Neutral background, clinical lighting, professional photography.",
+        after: "A close-up, high-detail medical-style photo of the same face as before, but now with perfectly clear, smooth, and healthy skin. No acne, no redness. Neutral background, clinical lighting, professional photography."
+      }
     },
     {
-      before: before2,
-      after: after2,
+      id: 'adult_acne',
+      before: generatedImages['before_adult_acne'] || "",
+      after: generatedImages['after_adult_acne'] || "",
       title: "Adult Acne Protocol",
-      duration: "16 Weeks Protocol"
+      duration: "16 Weeks Protocol",
+      prompts: {
+        before: "A close-up photo of an adult woman with hormonal acne on her jawline and chin. Realistic skin texture, some scarring. Professional clinical style.",
+        after: "A close-up photo of the same adult woman with a clear jawline and chin, healthy glowing skin, and minimal scarring. Professional clinical style."
+      }
     },
     {
-      before: before3,
-      after: after3,
+      id: 'tone',
+      before: generatedImages['before_tone'] || "",
+      after: generatedImages['after_tone'] || "",
       title: "Skin Tone Correction",
-      duration: "8 Weeks Protocol"
+      duration: "8 Weeks Protocol",
+      prompts: {
+        before: "A close-up photo of skin with uneven tone, hyperpigmentation, and dark spots. Realistic texture, clinical lighting.",
+        after: "A close-up photo of the same skin with perfectly even tone, bright and clear complexion. Realistic texture, clinical lighting."
+      }
     }
   ];
+
+  const generateAllImages = async () => {
+    if (isGenerating) return;
+    setIsGenerating(true);
+    
+    const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+    const newImages: Record<string, string> = { ...generatedImages };
+
+    try {
+      for (const trans of transformations) {
+        if (!newImages[`before_${trans.id}`]) {
+          const beforeResp = await ai.models.generateContent({
+            model: 'gemini-2.5-flash-image',
+            contents: [{ parts: [{ text: trans.prompts.before }] }],
+          });
+          const beforePart = beforeResp.candidates?.[0]?.content?.parts.find(p => p.inlineData);
+          if (beforePart?.inlineData) {
+            newImages[`before_${trans.id}`] = `data:image/png;base64,${beforePart.inlineData.data}`;
+          }
+        }
+
+        if (!newImages[`after_${trans.id}`]) {
+          const afterResp = await ai.models.generateContent({
+            model: 'gemini-2.5-flash-image',
+            contents: [{ parts: [{ text: trans.prompts.after }] }],
+          });
+          const afterPart = afterResp.candidates?.[0]?.content?.parts.find(p => p.inlineData);
+          if (afterPart?.inlineData) {
+            newImages[`after_${trans.id}`] = `data:image/png;base64,${afterPart.inlineData.data}`;
+          }
+        }
+        // Update state incrementally for better UX
+        setGeneratedImages({ ...newImages });
+      }
+    } catch (error) {
+      console.error("Error generating images:", error);
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
+  useEffect(() => {
+    // Automatically trigger generation if images are missing
+    const hasMissing = transformations.some(t => !t.before || !t.after);
+    if (hasMissing && !isGenerating) {
+      generateAllImages();
+    }
+  }, []);
 
   return (
     <section data-theme="light" className="py-24 md:py-40 px-6 md:px-12 bg-alabaster overflow-hidden">
@@ -1537,7 +1621,7 @@ const BeforeAfter = () => {
         <div className="text-center mb-16">
           <div className="flex items-center justify-center gap-4 mb-6">
             <div className="w-8 h-[1px] bg-gold" />
-            <span className="text-[10px] uppercase tracking-[0.5em] text-gold font-bold">Visible Results</span>
+            <span className="text-[10px] uppercase tracking-[0.5em] text-gold font-bold">The Art of Transformation</span>
             <div className="w-8 h-[1px] bg-gold" />
           </div>
           <h2 className="text-4xl md:text-6xl font-serif text-espresso leading-tight mb-6">
@@ -1546,6 +1630,13 @@ const BeforeAfter = () => {
           <p className="text-espresso/60 text-sm max-w-xl mx-auto leading-relaxed">
             Experience the profound impact of our bespoke treatments. Drag the sliders to reveal the journey from essence to radiance.
           </p>
+          
+          {isGenerating && (
+            <div className="mt-8 flex items-center justify-center gap-3 text-espresso/40">
+              <div className="w-4 h-4 border-2 border-espresso/20 border-t-espresso animate-spin rounded-full" />
+              <span className="text-[10px] uppercase tracking-widest font-bold">Generating Clinical Visuals...</span>
+            </div>
+          )}
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-12 md:gap-8">
