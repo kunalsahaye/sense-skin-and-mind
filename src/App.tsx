@@ -31,6 +31,14 @@ import {
   Play
 } from 'lucide-react';
 
+// --- Asset Imports ---
+import before1 from './assets/before1.jpg';
+import after1 from './assets/after1.jpg';
+import before2 from './assets/before2.jpg';
+import after2 from './assets/after2.jpg';
+import before3 from './assets/before3.jpg';
+import after3 from './assets/after3.jpg';
+
 // --- Components ---
 
 const FloatingCallButton = () => {
@@ -1454,6 +1462,7 @@ const TransformationCard = ({ before, after, title, duration }: TransformationPr
             src={before} 
             alt="Before" 
             className="w-full h-full object-cover"
+            loading="lazy"
             referrerPolicy="no-referrer"
           />
           <div className="absolute top-4 left-4 glass px-3 py-1 rounded-full text-[8px] uppercase tracking-widest text-espresso font-bold">
@@ -1470,6 +1479,7 @@ const TransformationCard = ({ before, after, title, duration }: TransformationPr
             src={after} 
             alt="After" 
             className="w-full h-full object-cover"
+            loading="lazy"
             referrerPolicy="no-referrer"
           />
           <div className="absolute top-4 right-4 glass px-3 py-1 rounded-full text-[8px] uppercase tracking-widest text-espresso font-bold">
@@ -1502,22 +1512,22 @@ const TransformationCard = ({ before, after, title, duration }: TransformationPr
 const BeforeAfter = () => {
   const transformations = [
     {
-      before: "https://images.unsplash.com/photo-1596755389378-c31d21fd1273?q=80&w=800&auto=format&fit=crop",
-      after: "https://images.unsplash.com/photo-1616394584738-fc6e612e71b9?q=80&w=800&auto=format&fit=crop",
-      title: "Facial Rejuvenation",
+      before: before1,
+      after: after1,
+      title: "Acne Clearance",
       duration: "12 Weeks Protocol"
     },
     {
-      before: "https://images.unsplash.com/photo-1512290923902-8a9f81dc236c?q=80&w=800&auto=format&fit=crop",
-      after: "https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?q=80&w=800&auto=format&fit=crop",
-      title: "Skin Texture Therapy",
-      duration: "8 Weeks Protocol"
+      before: before2,
+      after: after2,
+      title: "Adult Acne Protocol",
+      duration: "16 Weeks Protocol"
     },
     {
-      before: "https://images.unsplash.com/photo-1509967419530-da38b4704bc6?q=80&w=800&auto=format&fit=crop",
-      after: "https://images.unsplash.com/photo-1570172619380-da27705922f3?q=80&w=800&auto=format&fit=crop",
-      title: "Anti-Aging Lift",
-      duration: "16 Weeks Protocol"
+      before: before3,
+      after: after3,
+      title: "Skin Tone Correction",
+      duration: "8 Weeks Protocol"
     }
   ];
 
