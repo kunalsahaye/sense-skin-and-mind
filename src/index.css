@@ -1,0 +1,136 @@
+@import "tailwindcss";
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Inter:wght@100..900&family=Pinyon+Script&display=swap');
+
+@theme {
+  --font-serif: "Playfair Display", serif;
+  --font-sans: "Inter", sans-serif;
+  --font-cursive: "Pinyon Script", cursive;
+  
+  --color-alabaster: #FAF9F6;
+  --color-pearl: #F0EFEB;
+  --color-espresso: #2A2723;
+  --color-cashmere: #D4C5B9;
+  --color-sage: #B6C4B6;
+  --color-rose: #E8D5D5;
+  --color-mist: #D9E3E8;
+  --color-gold: #C5A059;
+}
+
+@layer base {
+  body {
+    @apply bg-alabaster text-espresso font-sans antialiased font-light leading-relaxed tracking-wide;
+    cursor: none; /* Hide default cursor for custom cursor */
+  }
+  
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-serif tracking-tight;
+  }
+}
+
+/* Custom Gradients */
+.bg-gradient-soft {
+  background: radial-gradient(circle at top left, var(--color-rose) 0%, transparent 40%),
+              radial-gradient(circle at bottom right, var(--color-mist) 0%, transparent 40%),
+              var(--color-alabaster);
+}
+
+.bg-gradient-pearl {
+  background: linear-gradient(135deg, var(--color-pearl) 0%, var(--color-alabaster) 100%);
+}
+
+.bg-gradient-sage {
+  background: linear-gradient(135deg, var(--color-sage) 0%, var(--color-alabaster) 100%);
+}
+
+.bg-gradient-gold {
+  background: linear-gradient(135deg, var(--color-gold) 0%, var(--color-cashmere) 100%);
+}
+
+.text-gradient-gold {
+  background: linear-gradient(to right, var(--color-gold), var(--color-cashmere));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.glass {
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.glass-dark {
+  background: rgba(42, 39, 35, 0.05);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(42, 39, 35, 0.1);
+}
+
+/* Hide cursor on mobile */
+@media (max-width: 1024px) {
+  body {
+    cursor: auto;
+  }
+}
+
+/* Smooth Scroll Support */
+html.lenis, html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+.lenis.lenis-scrolling iframe {
+  pointer-events: none;
+}
+
+/* Noise Texture Overlay */
+.noise {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  content: "";
+  opacity: 0.03;
+  z-index: 9998;
+  pointer-events: none;
+  background: url("https://grainy-gradients.vercel.app/noise.svg");
+}
+
+/* Custom scrollbar for a premium feel */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-alabaster);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-cashmere);
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-espresso);
+}
+
+/* Typography Refinements */
+.text-balance {
+  text-wrap: balance;
+}
+
+.writing-mode-vertical {
+  writing-mode: vertical-rl;
+}
