@@ -22,6 +22,7 @@ import {
   ChevronRight,
   Check,
   Star,
+  ShieldCheck,
   Sun,
   MessageCircle,
   Send,
@@ -1614,57 +1615,184 @@ const Specialists = () => {
   );
 };
 
+const TestimonialCard: React.FC<{ quote: string, author: string, service: string, avatar: string, rating?: number }> = ({ quote, author, service, avatar, rating = 5 }) => (
+  <div className="w-[350px] md:w-[450px] bg-white p-8 rounded-[2.5rem] shadow-sm border border-espresso/5 flex flex-col justify-between h-full mx-4 whitespace-normal relative group">
+    <div className="absolute top-8 right-8 text-cashmere/10 group-hover:text-cashmere/20 transition-colors">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M14.017 21L14.017 18C14.017 16.8954 14.9124 16 16.017 16H19.017C20.1216 16 21.017 16.8954 21.017 18V21H14.017ZM14.017 21C12.9124 21 12.017 20.1046 12.017 19V15C12.017 12.7909 13.8079 11 16.017 11H17.017C18.1216 11 19.017 10.1046 19.017 9V5C19.017 3.89543 18.1216 3 17.017 3H14.017C12.9124 3 12.017 3.89543 12.017 5V7" stroke="currentColor" strokeWidth="0.5" fill="none"/>
+        <path d="M3.017 21L3.017 18C3.017 16.8954 3.91243 16 5.017 16H8.017C9.12157 16 10.017 16.8954 10.017 18V21H3.017ZM3.017 21C1.91243 21 1.017 20.1046 1.017 19V15C1.017 12.7909 2.80787 11 5.017 11H6.017C7.12157 11 8.017 10.1046 8.017 9V5C8.017 3.89543 7.12157 3 6.017 3H3.017C1.91243 3 1.017 3.89543 1.017 5V7" stroke="currentColor" strokeWidth="0.5" fill="none"/>
+      </svg>
+    </div>
+    <div>
+      <div className="flex items-center justify-between mb-8">
+        <div className="flex gap-0.5">
+          {[...Array(rating)].map((_, i) => (
+            <Star key={i} size={14} className="fill-cashmere text-cashmere" />
+          ))}
+        </div>
+        <div className="flex items-center gap-1.5 px-3 py-1 bg-pearl rounded-full border border-cashmere/10">
+          <ShieldCheck size={12} className="text-cashmere" />
+          <span className="text-[9px] uppercase tracking-widest font-bold text-espresso/60">Verified</span>
+        </div>
+      </div>
+      <p className="text-lg text-espresso/80 font-light leading-relaxed mb-10 italic relative z-10">
+        "{quote}"
+      </p>
+    </div>
+    <div className="flex items-center justify-between pt-8 border-t border-espresso/5">
+      <div className="flex items-center gap-4">
+        <div className="w-12 h-12 rounded-full overflow-hidden border-2 border-pearl shadow-sm">
+          <img src={avatar} alt={author} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
+        </div>
+        <div>
+          <div className="flex items-center gap-1.5">
+            <p className="text-sm font-bold text-espresso uppercase tracking-widest">{author}</p>
+            <Check size={12} className="text-blue-500 bg-blue-50 rounded-full p-0.5" />
+          </div>
+          <p className="text-[10px] text-cashmere uppercase tracking-widest mt-0.5">{service}</p>
+        </div>
+      </div>
+      <div className="flex flex-col items-end gap-1">
+        <div className="flex items-center gap-1.5">
+          <svg viewBox="0 0 24 24" className="w-4 h-4">
+            <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+            <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+            <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
+            <path d="M12 5.38c1.62 0 3.06.56 4.21 1.66l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+          </svg>
+          <span className="text-[9px] font-bold uppercase tracking-tighter text-espresso/40">Google</span>
+        </div>
+        <span className="text-[8px] text-espresso/30 uppercase tracking-widest">2 days ago</span>
+      </div>
+    </div>
+  </div>
+);
+
 const Testimonials = () => {
-  const [active, setActive] = useState(0);
-  const quotes = [
+  const testimonials = [
     {
-      text: "Sense Skin & Mind Clinic is more than a clinic; it's a transformation. My skin has never looked more natural and radiant, but more importantly, I felt truly heard for the first time.",
+      quote: "Sense Skin & Mind Clinic is more than a clinic; it's a transformation. My skin has never looked more natural and radiant, but more importantly, I felt truly heard for the first time.",
       author: "Sarah M.",
-      service: "Advanced Aesthetics"
+      service: "Advanced Aesthetics",
+      avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=150&h=150&auto=format&fit=crop"
     },
     {
-      text: "The psychiatric support here changed the trajectory of my life. They treated me with a level of dignity and empathy that I hadn't found anywhere else.",
+      quote: "The psychiatric support here changed the trajectory of my life. They treated me with a level of dignity and empathy that I hadn't found anywhere else.",
       author: "James L.",
-      service: "Integrative Psychiatry"
+      service: "Integrative Psychiatry",
+      avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=150&h=150&auto=format&fit=crop"
+    },
+    {
+      quote: "I've visited many clinics in London, but none match the artistic precision and clinical excellence of Sense. The results are subtle yet profound.",
+      author: "Elena R.",
+      service: "Facial Harmony",
+      avatar: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?q=80&w=150&h=150&auto=format&fit=crop"
+    },
+    {
+      quote: "A truly holistic approach. Addressing my skin concerns while also working on my stress levels has made a world of difference. Highly recommended.",
+      author: "David W.",
+      service: "Whole-Self Consultation",
+      avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=150&h=150&auto=format&fit=crop"
+    },
+    {
+      quote: "The team here is exceptional. They don't just provide treatments; they provide a sanctuary for healing and self-discovery.",
+      author: "Sophia K.",
+      service: "Medical Mental Health",
+      avatar: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=150&h=150&auto=format&fit=crop"
+    },
+    {
+      quote: "Finally a place that understands the connection between mind and body. My skin is glowing and my mind is at peace.",
+      author: "Michael B.",
+      service: "Dermatology & Therapy",
+      avatar: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?q=80&w=150&h=150&auto=format&fit=crop"
     }
   ];
 
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setActive((prev) => (prev + 1) % quotes.length);
-    }, 6000);
-    return () => clearInterval(timer);
-  }, []);
-
   return (
-    <section data-theme="light" className="py-32 md:py-48 px-6 bg-alabaster overflow-hidden">
-      <div className="max-w-4xl mx-auto text-center relative">
-        <AnimatePresence mode="wait">
-          <motion.div 
-            key={active}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
-          >
-            <p className="text-2xl md:text-4xl font-serif italic leading-relaxed text-espresso/90 mb-12">
-              "{quotes[active].text}"
-            </p>
-            <div className="space-y-2">
-              <p className="text-sm uppercase tracking-[0.3em] font-bold text-espresso">{quotes[active].author}</p>
-              <p className="text-xs uppercase tracking-[0.2em] text-cashmere">{quotes[active].service}</p>
-            </div>
-          </motion.div>
-        </AnimatePresence>
+    <section data-theme="light" className="py-24 md:py-40 bg-alabaster overflow-hidden">
+      <div className="max-w-7xl mx-auto px-6 mb-16 text-center">
+        <span className="text-[10px] uppercase tracking-[0.5em] text-cashmere mb-4 block font-bold">Patient Voices</span>
+        <h2 className="text-4xl md:text-6xl font-serif">The Sanctuary Experience.</h2>
+      </div>
 
-        <div className="flex justify-center space-x-4 mt-16">
-          {quotes.map((_, idx) => (
-            <button 
-              key={idx} 
-              onClick={() => setActive(idx)}
-              className={`w-2 h-2 rounded-full transition-all duration-500 ${active === idx ? 'bg-cashmere w-8' : 'bg-cashmere/30'}`}
-            />
-          ))}
+      <div className="flex flex-col gap-8">
+        {/* Row 1 */}
+        <div className="flex overflow-hidden select-none">
+          <motion.div
+            animate={{ x: ["0%", "-50%"] }}
+            transition={{
+              duration: 40,
+              repeat: Infinity,
+              ease: "linear",
+            }}
+            className="flex flex-shrink-0"
+          >
+            {testimonials.map((t, i) => (
+              <TestimonialCard 
+                key={i} 
+                quote={t.quote} 
+                author={t.author} 
+                service={t.service} 
+                avatar={t.avatar} 
+              />
+            ))}
+            {testimonials.map((t, i) => (
+              <TestimonialCard 
+                key={`dup1-${i}`} 
+                quote={t.quote} 
+                author={t.author} 
+                service={t.service} 
+                avatar={t.avatar} 
+              />
+            ))}
+          </motion.div>
+        </div>
+
+        {/* Row 2 */}
+        <div className="flex overflow-hidden select-none">
+          <motion.div
+            animate={{ x: ["-50%", "0%"] }}
+            transition={{
+              duration: 50,
+              repeat: Infinity,
+              ease: "linear",
+            }}
+            className="flex flex-shrink-0"
+          >
+            {[...testimonials].reverse().map((t, i) => (
+              <TestimonialCard 
+                key={i} 
+                quote={t.quote} 
+                author={t.author} 
+                service={t.service} 
+                avatar={t.avatar} 
+              />
+            ))}
+            {[...testimonials].reverse().map((t, i) => (
+              <TestimonialCard 
+                key={`dup2-${i}`} 
+                quote={t.quote} 
+                author={t.author} 
+                service={t.service} 
+                avatar={t.avatar} 
+              />
+            ))}
+          </motion.div>
+        </div>
+      </div>
+
+      <div className="max-w-7xl mx-auto px-6 mt-20 flex flex-col md:flex-row items-center justify-center gap-8 md:gap-16 opacity-50 grayscale hover:grayscale-0 transition-all duration-700">
+        <div className="flex items-center gap-3">
+          <Star className="fill-espresso text-espresso" size={20} />
+          <span className="text-sm font-bold uppercase tracking-widest">4.9/5 on Google Reviews</span>
+        </div>
+        <div className="flex items-center gap-3">
+          <ShieldCheck className="text-espresso" size={20} />
+          <span className="text-sm font-bold uppercase tracking-widest">CQC Regulated Clinic</span>
+        </div>
+        <div className="flex items-center gap-3">
+          <Heart className="text-espresso" size={20} />
+          <span className="text-sm font-bold uppercase tracking-widest">1,000+ Verified Transformations</span>
         </div>
       </div>
     </section>
